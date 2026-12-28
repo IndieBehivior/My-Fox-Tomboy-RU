@@ -1,0 +1,80 @@
+extends Node
+const WORDS={"Monday":"Понедельник","Tuesday":"Вторник","Wednesday":"Среда","Thursday":"Четверг","Friday":"Пятница","Saturday":"Суббота","Sunday":"Воскресенье","Player Apartments":"Квартира","City Park":"Парк","Shopping Mall":"Торговый центр","Gym":"Спортзал","Office":"Офис","Black Market":"Чёрный рынок"}
+const STATS={"TrustLabel":"Доверие","LustLabel":"Возбуждение","MoodLabel":"Настроение","DesireLabel":"Желание"}
+var labels=[]
+func _ready():
+    register_menu()
+    process_priority=999
+    process_mode=PROCESS_MODE_ALWAYS
+    get_tree().node_added.connect(added)
+func added(c):
+    if c is Button and c.name=="ConfirmationButton":
+        labels.append(c)
+        return
+    if not (c is Label or c is RichTextLabel): return
+    if STATS.has(c.name) or c.name in ["Location","Weekday","WeekDay","Info"]:
+        labels.append(c)
+        if c.name=="Info" and c.get_parent().has_node("Blank"):
+            var panel=c.get_parent().get_parent()
+            var b=panel.get_node_or_null("Load")
+            if not b: b=panel.get_node_or_null("Save")
+            if not b: return
+            if not "phone_ui_" in b.get_parent().get_parent().scene_file_path:
+                var left=c.get_parent().get_node("Blank")
+                var right=c.get_parent().get_node_or_null("Blank2")
+                var remove=panel.get_node_or_null("Delete")
+                left.text=""
+                left.custom_minimum_size.x=maxf(100,b.get_combined_minimum_size().x+10)
+                if right and remove:
+                    right.text=""
+                    right.custom_minimum_size.x=maxf(86,remove.get_combined_minimum_size().x+10)
+                return
+            c.set_meta("ru_phone",true)
+            c.mouse_filter=Control.MOUSE_FILTER_STOP
+            b.text="Загр." if b.name=="Load" else "Сохр."
+            b.add_theme_font_size_override("font_size",13)
+            var blank=c.get_parent().get_node("Blank")
+            blank.text=""
+            blank.custom_minimum_size.x=43
+            c.add_theme_constant_override("line_separation",0)
+            c.add_theme_font_size_override("normal_font_size",12)
+            c.add_theme_font_size_override("font_size",11)
+func _process(_delta):
+    for i in range(labels.size()-1,-1,-1):
+        var c=labels[i]
+        if not is_instance_valid(c):
+            labels.remove_at(i)
+            continue
+        if c is Button:
+            if c.text=="Confirm": c.text="Подтвердить"
+            continue
+        if STATS.has(c.name):
+            var key=String(c.name).trim_suffix("Label")+":"
+            if c.text.begins_with(key): c.text=STATS[c.name]+":"+c.text.substr(key.length())
+            continue
+        if WORDS.has(c.text): c.text=WORDS[c.text]
+        elif c.name=="Info" and c.text.contains("|"):
+            var t=c.text
+            for key in WORDS: t=t.replace(key,WORDS[key])
+            if not c.has_meta("ru_phone"):
+                if c.text!=t: c.text=t
+                continue
+            c.tooltip_text=t.replace(" | ","\n")
+            var parts=t.split(" | ")
+            if parts.size()==6:
+                c.text=parts[0]
+
+
+const MENU={
+    "Interact":"Пообщаться","Cook":"Приготовить еду","Shower":"Принять душ","Ask Out":"Пригласить на свидание","Story Progression":"Продолжить сюжет","Cancel":"Отмена",
+    "Remove Shirt":"Снять рубашку","Remove Bra":"Снять бюстгальтер","Remove Skirt":"Снять юбку","Remove Panties":"Снять трусики","Put On Panties":"Надеть трусики","Put On Skirt":"Надеть юбку","Put On Bra":"Надеть бюстгальтер","Put On Shirt":"Надеть рубашку","Put Bra Back On":"Надеть бюстгальтер","Put Panties Back On":"Надеть трусики",
+    "Cover with blanket":"Укрыть одеялом","Remove blanket":"Убрать одеяло","Stop":"Остановиться","Grope":"Поласкать","Lick":"Лизнуть","Kiss":"Поцеловать","Clean":"Очистить","Insert":"Ввести","Cum":"Кончить","Normal Thrust":"Обычный темп","Fast Thrust":"Быстрый темп","Pull Out":"Вынуть","Pull out":"Вынуть","Slow thrust":"Медленно","Fast thrust":"Быстро","Head Kiss":"Поцеловать в голову","Normal":"Обычно","Fast":"Быстро","Touch":"Коснуться","Pat":"Погладить","Stroke":"Приласкать","Finish all actions first":"Сначала завершите все действия","Lower legs":"Опустить ноги","Spread legs":"Развести ноги","No music":"Музыка не играет","no stamina":"Не хватает сил","Available Actions":"Доступные действия","Use":"Использовать","Gift":"Подарить","Discard":"Выбросить"
+}
+func register_menu():
+    var translation=Translation.new()
+    translation.locale=TranslationServer.get_locale()
+    for key in MENU:
+        translation.add_message(key,MENU[key])
+    TranslationServer.add_translation(translation)
+
+
