@@ -6,7 +6,7 @@
 
 **[Скачать актуальный ZIP](https://github.com/IndieBehivior/My-Fox-Tomboy-RU/releases/latest/download/My-Fox-Tomboy-RU.zip)**
 
-[Релизы и контрольные суммы](https://github.com/IndieBehivior/My-Fox-Tomboy-RU/releases) · [Предыдущая версия 1.5](https://github.com/IndieBehivior/My-Fox-Tomboy-RU/archive/e076e066d41058f5a23ad347ad3a6afe502d5334.zip) · [Руководство в Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3865035123)
+[Предыдущая версия 1.5](https://github.com/IndieBehivior/My-Fox-Tomboy-RU/archive/e076e066d41058f5a23ad347ad3a6afe502d5334.zip) · [Руководство в Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3865035123)
 
 ## Информация о проекте
 
